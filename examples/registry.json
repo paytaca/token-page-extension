@@ -1,0 +1,65 @@
+{
+  "$schema": "https://cashtokens.org/bcmr-v2.schema.json",
+  "version": {
+    "major": 0,
+    "minor": 1,
+    "patch": 0
+  },
+  "latestRevision": "2026-12-14T00:00:00.000Z",
+  "license": "CC0-1.0",
+  "registryIdentity": {
+    "name": "TPE Examples",
+    "description": "Illustrative BCMR documents for CHIP-2026-12-TPE."
+  },
+  "identities": {
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+      "2026-12-14T00:00:00.000Z": {
+        "name": "Example Token",
+        "description": "An illustrative CashToken supporting the Token Page Extension.",
+        "token": {
+          "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "symbol": "EXM",
+          "decimals": 8
+        },
+        "extensions": {
+          "token-page": {
+            "version": "0.1.0",
+            "dataSource": "https://api.example.com/tokens/{category}",
+            "dataTypes": "{\"type\":\"object\",\"properties\":{\"price\":{\"type\":\"string\",\"pattern\":\"^[0-9]+(\\\\.[0-9]+)?$\"},\"currency\":{\"type\":\"string\",\"enum\":[\"USD\",\"BCH\"]},\"circulatingSupply\":{\"type\":\"string\",\"pattern\":\"^[0-9]+(\\\\.[0-9]+)?$\"},\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"price\",\"currency\",\"circulatingSupply\",\"holders\"],\"additionalProperties\":false}",
+            "markUp": "# Market Statistics\n\n**Price:** {{price}} {{currency}}\n\n**Circulating Supply:** {{circulatingSupply}} EXM\n\n**Token Holders:** {{holders}}\n\n[Official Website](https://example.com)"
+          }
+        }
+      }
+    },
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": {
+      "2026-12-14T00:00:00.000Z": {
+        "name": "Example Event Tickets",
+        "description": "An illustrative NFT collection with a type-level token page.",
+        "token": {
+          "category": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "symbol": "TIX",
+          "decimals": 0,
+          "nfts": {
+            "description": "Event tickets for Example Venue.",
+            "parse": {
+              "bytecode": "6a",
+              "types": {
+                "01": {
+                  "name": "Event Ticket",
+                  "extensions": {
+                    "token-page": {
+                      "version": "0.1.0",
+                      "dataSource": "https://api.example.com/nft/{category}/{commitment}",
+                      "dataTypes": "{\"type\":\"object\",\"properties\":{\"event\":{\"type\":\"string\"},\"venue\":{\"type\":\"string\"},\"startsAt\":{\"type\":\"string\"},\"seat\":{\"type\":\"string\"},\"valid\":{\"type\":\"boolean\"}},\"required\":[\"event\",\"venue\",\"startsAt\",\"valid\"],\"additionalProperties\":false}",
+                      "markUp": "# {{event}}\n\n**Venue:** {{venue}}\n\n**Starts:** {{startsAt}}\n\n**Seat:** {{seat}}\n\n**Valid:** {{valid}}"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

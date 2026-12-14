@@ -1,0 +1,933 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "15.1",
+      "title": "Valid response",
+      "spec": "§15.1",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "**Token Holders:** {{holders}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"holders\":1842}"
+      },
+      "expect": {
+        "html": "<p><strong>Token Holders:</strong> 1842</p>\n"
+      }
+    },
+    {
+      "id": "15.2",
+      "title": "Invalid data type",
+      "spec": "§15.2",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "**Token Holders:** {{holders}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"holders\":\"1842\"}"
+      },
+      "expect": {
+        "error": "SCHEMA_VALIDATION"
+      }
+    },
+    {
+      "id": "15.3",
+      "title": "Missing required property",
+      "spec": "§15.3",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "**Token Holders:** {{holders}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{}"
+      },
+      "expect": {
+        "error": "SCHEMA_VALIDATION"
+      }
+    },
+    {
+      "id": "15.4",
+      "title": "Unexpected property",
+      "spec": "§15.4",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "**Token Holders:** {{holders}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"holders\":1842,\"unexpected\":true}"
+      },
+      "expect": {
+        "error": "SCHEMA_VALIDATION"
+      }
+    },
+    {
+      "id": "15.5",
+      "title": "Numerical constraint violation",
+      "spec": "§15.5",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "**Token Holders:** {{holders}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"holders\":-1}"
+      },
+      "expect": {
+        "error": "SCHEMA_VALIDATION"
+      }
+    },
+    {
+      "id": "15.6",
+      "title": "Nested property resolution",
+      "spec": "§15.6",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"market\":{\"type\":\"object\",\"properties\":{\"price\":{\"type\":\"string\"}}}},\"required\":[\"market\"]}",
+        "markUp": "**Price:** {{market.price}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"market\":{\"price\":\"0.008\"}}"
+      },
+      "expect": {
+        "html": "<p><strong>Price:</strong> 0.008</p>\n"
+      }
+    },
+    {
+      "id": "15.7",
+      "title": "Missing optional property",
+      "spec": "§15.7",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"optionalValue\":{\"type\":\"string\"}},\"additionalProperties\":false}",
+        "markUp": "**Optional Value:** {{optionalValue}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{}"
+      },
+      "expect": {
+        "html": "<p><strong>Optional Value:</strong> —</p>\n"
+      }
+    },
+    {
+      "id": "15.8",
+      "title": "Unsupported version",
+      "spec": "§15.8",
+      "extension": {
+        "version": "9.0.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "**Token Holders:** {{holders}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"holders\":1842}"
+      },
+      "expect": {
+        "error": "VERSION_UNSUPPORTED"
+      }
+    },
+    {
+      "id": "15.9",
+      "title": "Insecure data source",
+      "spec": "§15.9",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "http://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "**Token Holders:** {{holders}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"holders\":1842}"
+      },
+      "expect": {
+        "error": "DESTINATION_BLOCKED",
+        "requests": 0
+      }
+    },
+    {
+      "id": "15.10",
+      "title": "Markup injection",
+      "spec": "§15.10",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"description\":{\"type\":\"string\"}},\"required\":[\"description\"],\"additionalProperties\":false}",
+        "markUp": "{{description}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"description\":\"**Injected Heading**\"}"
+      },
+      "expect": {
+        "html": "<p>**Injected Heading**</p>\n"
+      }
+    },
+    {
+      "id": "15.11",
+      "title": "Hyperlink injection",
+      "spec": "§15.11",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"description\":{\"type\":\"string\"}},\"required\":[\"description\"],\"additionalProperties\":false}",
+        "markUp": "{{description}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"description\":\"[Malicious Link](https://malicious.example)\"}"
+      },
+      "expect": {
+        "html": "<p>[Malicious Link](https://malicious.example)</p>\n"
+      }
+    },
+    {
+      "id": "15.12",
+      "title": "Recursive interpolation",
+      "spec": "§15.12",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"description\":{\"type\":\"string\"},\"secret\":{\"type\":\"string\"}},\"required\":[\"description\"]}",
+        "markUp": "{{description}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"description\":\"{{secret}}\",\"secret\":\"another value\"}"
+      },
+      "expect": {
+        "html": "<p>{{secret}}</p>\n"
+      }
+    },
+    {
+      "id": "15.13",
+      "title": "Raw HTML",
+      "spec": "§15.13",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "<script>alert(\"example\")</script>"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"holders\":1842}"
+      },
+      "expect": {
+        "error": "TEMPLATE_RAW_HTML"
+      }
+    },
+    {
+      "id": "15.14",
+      "title": "Remote schema reference",
+      "spec": "§15.14",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"value\":{\"$ref\":\"https://example.com/external-schema.json\"}}}",
+        "markUp": "**Token Holders:** {{holders}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"value\":1}"
+      },
+      "expect": {
+        "error": "SCHEMA_REMOTE_REF"
+      }
+    },
+    {
+      "id": "15.15",
+      "title": "Local network request",
+      "spec": "§15.15",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://127.0.0.1/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "**Token Holders:** {{holders}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"holders\":1842}"
+      },
+      "expect": {
+        "error": "DESTINATION_BLOCKED",
+        "requests": 0
+      }
+    },
+    {
+      "id": "15.16",
+      "title": "NFT context resolution",
+      "spec": "§15.16",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/nft/{category}/{commitment}",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"valid\":{\"type\":\"boolean\"}},\"required\":[\"valid\"],\"additionalProperties\":false}",
+        "markUp": "**Valid:** {{valid}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": "010203"
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"valid\":true}"
+      },
+      "expect": {
+        "html": "<p><strong>Valid:</strong> true</p>\n",
+        "dataSource": "https://api.example.com/nft/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/010203"
+      }
+    },
+    {
+      "id": "15.17",
+      "title": "Unavailable context variable",
+      "spec": "§15.17",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token/{walletAddress}",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "**Token Holders:** {{holders}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"holders\":1842}"
+      },
+      "expect": {
+        "error": "DATA_SOURCE_UNRESOLVED",
+        "requests": 0
+      }
+    },
+    {
+      "id": "15.18",
+      "title": "Endpoint unavailability",
+      "spec": "§15.18",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "**Token Holders:** {{holders}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 503,
+        "contentType": "text/plain",
+        "body": "unavailable"
+      },
+      "expect": {
+        "error": "TRANSPORT_ERROR"
+      }
+    },
+    {
+      "id": "15.19",
+      "title": "Duplicate JSON properties",
+      "spec": "§15.19",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "**Token Holders:** {{holders}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"holders\":10,\"holders\":20}"
+      },
+      "expect": {
+        "error": "JSON_DUPLICATE_KEY"
+      }
+    },
+    {
+      "id": "15.20",
+      "title": "Excessive response size",
+      "spec": "§15.20",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "**Token Holders:** {{holders}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"holders\":1842}",
+        "bodyPaddingBytes": 262145
+      },
+      "expect": {
+        "error": "RESPONSE_TOO_LARGE"
+      }
+    },
+    {
+      "id": "15.21",
+      "title": "Unsupported NFT-level extension",
+      "spec": "§15.21",
+      "kind": "selection",
+      "category": {
+        "extensions": {
+          "token-page": {
+            "version": "0.1.0",
+            "dataSource": "https://api.example.com/token",
+            "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+            "markUp": "**Token Holders:** {{holders}}"
+          }
+        }
+      },
+      "nft": {
+        "extensions": {
+          "token-page": {
+            "version": "9.0.0",
+            "dataSource": "https://api.example.com/token",
+            "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+            "markUp": "**Token Holders:** {{holders}}"
+          }
+        }
+      },
+      "expect": {
+        "level": "category-fallback",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "id": "15.23",
+      "title": "No user authorization",
+      "spec": "§15.23",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "**Token Holders:** {{holders}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": false,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"holders\":1842}"
+      },
+      "expect": {
+        "error": "CONSENT_REQUIRED",
+        "requests": 0
+      }
+    },
+    {
+      "id": "X.1",
+      "title": "Static HTTPS hyperlink is activated",
+      "spec": "§7.7.7",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\"}",
+        "markUp": "[Website](https://example.com)"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{}"
+      },
+      "expect": {
+        "html": "<p><a href=\"https://example.com\" rel=\"noopener noreferrer nofollow\">Website</a></p>\n"
+      }
+    },
+    {
+      "id": "X.2",
+      "title": "Non-HTTPS hyperlink is not activated",
+      "spec": "§7.7.7",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\"}",
+        "markUp": "[Website](http://example.com)"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{}"
+      },
+      "expect": {
+        "html": "<p>Website</p>\n"
+      }
+    },
+    {
+      "id": "X.3",
+      "title": "Interpolation is skipped in inline code",
+      "spec": "§7.7.6",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "`{{holders}}`"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"holders\":1842}"
+      },
+      "expect": {
+        "html": "<p><code>{{holders}}</code></p>\n"
+      }
+    },
+    {
+      "id": "X.4",
+      "title": "Object interpolation fails",
+      "spec": "§7.7.5",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"market\":{\"type\":\"object\",\"properties\":{\"price\":{\"type\":\"string\"}}}},\"required\":[\"market\"]}",
+        "markUp": "{{market}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"market\":{\"price\":\"0.008\"}}"
+      },
+      "expect": {
+        "error": "INTERPOLATION_INVALID",
+        "requests": 1
+      }
+    },
+    {
+      "id": "X.5",
+      "title": "Commitment unavailable for a fungible token",
+      "spec": "§7.5.4",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/nft/{category}?c={commitment}",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "**Token Holders:** {{holders}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"holders\":1}"
+      },
+      "expect": {
+        "error": "DATA_SOURCE_UNRESOLVED",
+        "requests": 0
+      }
+    },
+    {
+      "id": "X.6",
+      "title": "Context variable in URI authority",
+      "spec": "§7.5.4",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://{category}.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "**Token Holders:** {{holders}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"holders\":1}"
+      },
+      "expect": {
+        "error": "DATA_SOURCE_INVALID",
+        "requests": 0
+      }
+    },
+    {
+      "id": "X.7",
+      "title": "Missing JSON content type",
+      "spec": "§7.5.3",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "**Token Holders:** {{holders}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": null,
+        "body": "{\"holders\":1}"
+      },
+      "expect": {
+        "error": "TRANSPORT_ERROR"
+      }
+    },
+    {
+      "id": "X.8",
+      "title": "Redirect is not followed",
+      "spec": "§7.5.6",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "**Token Holders:** {{holders}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 302,
+        "contentType": null,
+        "body": ""
+      },
+      "expect": {
+        "error": "TRANSPORT_ERROR"
+      }
+    },
+    {
+      "id": "X.9",
+      "title": "Response root is not an object",
+      "spec": "§7.5.3",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+        "markUp": "**Token Holders:** {{holders}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "[]"
+      },
+      "expect": {
+        "error": "SCHEMA_VALIDATION"
+      }
+    },
+    {
+      "id": "X.10",
+      "title": "Duplicate nested JSON properties",
+      "spec": "§7.5.3",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"market\":{\"type\":\"object\"}},\"required\":[\"market\"]}",
+        "markUp": "ok"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"market\":{\"price\":\"1\",\"price\":\"2\"}}"
+      },
+      "expect": {
+        "error": "JSON_DUPLICATE_KEY"
+      }
+    },
+    {
+      "id": "X.11",
+      "title": "NFT-level extension is preferred",
+      "spec": "§7.2",
+      "kind": "selection",
+      "category": {
+        "extensions": {
+          "token-page": {
+            "version": "0.1.0",
+            "dataSource": "https://api.example.com/token",
+            "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+            "markUp": "**Token Holders:** {{holders}}"
+          }
+        }
+      },
+      "nft": {
+        "extensions": {
+          "token-page": {
+            "version": "0.1.0",
+            "dataSource": "https://api.example.com/token",
+            "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+            "markUp": "NFT page"
+          }
+        }
+      },
+      "expect": {
+        "level": "nft",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "id": "X.12",
+      "title": "Unsupported category extension with a supported NFT extension",
+      "spec": "§7.2",
+      "kind": "selection",
+      "category": {
+        "extensions": {
+          "token-page": {
+            "version": "9.0.0",
+            "dataSource": "https://api.example.com/token",
+            "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+            "markUp": "**Token Holders:** {{holders}}"
+          }
+        }
+      },
+      "nft": {
+        "extensions": {
+          "token-page": {
+            "version": "0.1.0",
+            "dataSource": "https://api.example.com/token",
+            "dataTypes": "{\"type\":\"object\",\"properties\":{\"holders\":{\"type\":\"integer\",\"minimum\":0}},\"required\":[\"holders\"],\"additionalProperties\":false}",
+            "markUp": "**Token Holders:** {{holders}}"
+          }
+        }
+      },
+      "expect": {
+        "level": "nft",
+        "version": "0.1.0"
+      }
+    },
+    {
+      "id": "X.13",
+      "title": "No token page extension",
+      "spec": "§7.2",
+      "kind": "selection",
+      "category": {
+        "extensions": {}
+      },
+      "nft": null,
+      "expect": {
+        "level": null
+      }
+    },
+    {
+      "id": "X.14",
+      "title": "Image alternative text only",
+      "spec": "§7.7.8",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\"}",
+        "markUp": "![Logo](https://example.com/logo.png)"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{}"
+      },
+      "expect": {
+        "html": "<p>Logo</p>\n"
+      }
+    },
+    {
+      "id": "X.15",
+      "title": "Interpolated values are HTML-escaped",
+      "spec": "§7.7.6",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\",\"properties\":{\"description\":{\"type\":\"string\"}},\"required\":[\"description\"],\"additionalProperties\":false}",
+        "markUp": "{{description}}"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{\"description\":\"<b>&\\\"\"}"
+      },
+      "expect": {
+        "html": "<p>&lt;b&gt;&amp;&quot;</p>\n"
+      }
+    },
+    {
+      "id": "X.16",
+      "title": "Interpolation does not occur in link destinations",
+      "spec": "§7.7.6",
+      "extension": {
+        "version": "0.1.0",
+        "dataSource": "https://api.example.com/token",
+        "dataTypes": "{\"type\":\"object\"}",
+        "markUp": "[x](https://example.com/{{holders}})"
+      },
+      "context": {
+        "category": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "commitment": null
+      },
+      "authorized": true,
+      "transport": {
+        "status": 200,
+        "contentType": "application/json",
+        "body": "{}"
+      },
+      "expect": {
+        "html": "<p><a href=\"https://example.com/%7B%7Bholders%7D%7D\" rel=\"noopener noreferrer nofollow\">x</a></p>\n"
+      }
+    }
+  ]
+}
