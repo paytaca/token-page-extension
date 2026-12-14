@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Token Page Extension",
   "description": "The `token-page` BCMR extension defined by CHIP-2026-12-TPE. This schema validates the extension object itself, not the data returned by its data source.",
-  "$comment": "Version 0.1.0 of the extension. See CHIP-2026-12-TPE.md §7.3. Length limits are expressed in UTF-16 code units; the specification's limits are UTF-8 bytes.",
+  "$comment": "Version 0.1.0 of the extension. See README.md §7.3. Length limits are expressed in UTF-16 code units; the specification's limits are UTF-8 bytes.",
   "type": "object",
   "properties": {
     "version": {

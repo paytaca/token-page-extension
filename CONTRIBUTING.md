@@ -2,7 +2,7 @@
 
 ## Specification
 
-The normative text is [`CHIP-2026-12-TPE.md`](CHIP-2026-12-TPE.md). Substantive changes should:
+The normative text is [`README.md`](README.md). Substantive changes should:
 
 - Keep requirement keywords (`MUST`, `SHOULD`, `MAY`) consistent with RFC 2119 / RFC 8174.
 - Add a version history entry describing the change and its rationale.

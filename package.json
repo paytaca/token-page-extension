@@ -18,7 +18,7 @@
     "schema",
     "examples",
     "conformance",
-    "CHIP-2026-12-TPE.md"
+    "DEVELOPMENT.md"
   ],
   "engines": {
     "node": ">=20"
