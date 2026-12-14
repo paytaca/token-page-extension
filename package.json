@@ -21,13 +21,16 @@
     "DEVELOPMENT.md"
   ],
   "engines": {
-    "node": ">=20"
+    "node": "^20.19.0 || >=22.12.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test dist/test",
-    "check": "npm run typecheck && npm test"
+    "check": "npm run typecheck && npm test",
+    "dev:site": "npm run dev -w chip-2026-12-tpe-site",
+    "build:site": "npm run build -w chip-2026-12-tpe-site",
+    "typecheck:site": "npm run typecheck -w chip-2026-12-tpe-site"
   },
   "dependencies": {
     "ajv": "^8.20.0",
@@ -44,5 +47,8 @@
     "cashtokens",
     "chip",
     "token-metadata"
+  ],
+  "workspaces": [
+    "site"
   ]
 }

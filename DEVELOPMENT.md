@@ -10,10 +10,11 @@
 | [`conformance/`](conformance) | Machine-readable conformance cases and their format |
 | [`src/`](src) | TypeScript reference implementation (validation, retrieval, rendering) |
 | [`test/`](test) | Conformance runner and unit tests |
+| [`site/`](site) | Vite + React composer and preview, deployed from [`vercel.json`](vercel.json) |
 
 ## Quick start
 
-Requires Node.js 20 or newer.
+Requires Node.js 20.19 or newer.
 
 ```sh
 npm ci
@@ -39,6 +40,18 @@ node dist/src/cli.js examples/registry.json \
 ```
 
 `--fixture` substitutes a local JSON body for the data source; it is for authoring and testing only. Without it, the CLI fetches over HTTPS and requires `--yes` as the user's authorization for that request. Exit codes: `0` success, `1` token page failure, `2` usage error.
+
+## Web composer
+
+[`site/`](site) is a Vite + React app that composes an extension, runs the same pre-retrieval checks, and previews the rendered markup from authored sample data. It never contacts the data source.
+
+```sh
+npm install
+npm run dev:site      # http://localhost:5173
+npm run build:site    # typecheck and write site/dist
+```
+
+Deploy on Vercel by importing the repository. [`vercel.json`](vercel.json) builds from the repository root with `npm run build:site` and serves `site/dist`; no environment variables or server functions are required. The site imports `src/` through a Vite alias and TypeScript path mapping, so library edits show up without rebuilding the package.
 
 ## Reference implementation
 

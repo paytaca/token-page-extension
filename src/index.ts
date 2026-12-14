@@ -1,4 +1,5 @@
 export { TpeError, type TpeErrorCode } from "./errors.js";
+export { isRecord } from "./guards.js";
 export {
   EXTENSION_ID,
   SUPPORTED_VERSIONS,
