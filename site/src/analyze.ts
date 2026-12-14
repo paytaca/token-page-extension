@@ -4,12 +4,17 @@ import {
   TpeError,
   assertPublicHttpsUrl,
   compileDataSchema,
+  byteLength,
   parseExtension,
   parseJsonStrict,
   parseMarkup,
   renderMarkup,
+  renderTokenPage,
   resolveDataSource,
   type JsonValue,
+  type Transport,
+  type TransportRequest,
+  type TransportResponse,
 } from "chip-2026-12-tpe";
 
 const supportedVersion = SUPPORTED_VERSIONS[0];
@@ -43,10 +48,14 @@ export interface Analysis {
   /** Fully resolved URI, when context resolution succeeded. */
   resolvedDataSource: string | null;
   destinationAllowed: boolean;
+  /** True when every pre-retrieval stage passed, so a live GET may be attempted. */
+  canFetchLive: boolean;
   /** Draft BCMR embedding, shown even while checks fail. */
   extensionSnippet: string;
   failing: number;
 }
+
+const PRE_RETRIEVAL_CHECKS = new Set(["extension", "schema", "template", "dataSource", "destination"]);
 
 type Attempt<T> = { ok: true; value: T } | { ok: false; detail: string };
 
@@ -207,6 +216,9 @@ export function analyze(input: CompositionInput): Analysis {
     html,
     resolvedDataSource,
     destinationAllowed,
+    canFetchLive:
+      PRE_RETRIEVAL_CHECKS.size ===
+      checks.filter((check) => PRE_RETRIEVAL_CHECKS.has(check.key) && check.status === "pass").length,
     extensionSnippet: JSON.stringify(
       {
         extensions: {
@@ -223,4 +235,205 @@ export function analyze(input: CompositionInput): Analysis {
     ),
     failing: checks.filter((entry) => entry.status === "fail").length,
   };
+}
+
+interface LiveResponseMeta {
+  status: number;
+  contentType: string | null;
+  bytes: number;
+}
+
+export interface LivePageResult {
+  ok: boolean;
+  checks: Check[];
+  html: string | null;
+  data: JsonValue | null;
+  dataSource: string | null;
+  fetchedAt: string | null;
+}
+
+function liveResponseDetail(meta: LiveResponseMeta): string {
+  return `HTTP ${meta.status} · ${meta.contentType ?? "no content type"} · ${meta.bytes.toLocaleString()} bytes`;
+}
+
+function errorDetail(error: unknown): string {
+  if (error instanceof TpeError) {
+    const prefix = `${error.code}: `;
+    return error.message.startsWith(prefix) ? error.message.slice(prefix.length) : error.message;
+  }
+  return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * Retrieves the resolved data source from the browser, validates the response,
+ * and renders the page. The click that calls this function is the explicit
+ * authorization required by §7.5.5; no request happens on load or on edit.
+ */
+export async function fetchLivePage(input: CompositionInput): Promise<LivePageResult> {
+  const checks: Check[] = [];
+  let responseMeta: LiveResponseMeta | null = null;
+
+  const transport: Transport = async (request) => {
+    const response = await browserTransport(request, (meta) => {
+      responseMeta = meta;
+    });
+    responseMeta = {
+      status: response.status,
+      contentType: response.contentType,
+      bytes: byteLength(response.body),
+    };
+    return response;
+  };
+
+  try {
+    const page = await renderTokenPage(
+      {
+        version: EXTENSION_VERSION,
+        dataSource: input.dataSource,
+        dataTypes: input.dataTypes,
+        markUp: input.markUp,
+      },
+      {
+        category: input.category,
+        ...(input.commitment === "" ? {} : { commitment: input.commitment }),
+      },
+      { authorized: true, transport, limits: DEFAULT_LIMITS },
+    );
+    const meta = responseMeta;
+    checks.push(pass("liveRequest", "Live request", "Explicit consent · HTTPS GET · no credentials"));
+    checks.push(
+      pass(
+        "liveResponse",
+        "Live response",
+        meta === null ? "HTTP 200 · JSON" : liveResponseDetail(meta),
+      ),
+    );
+    checks.push(pass("liveParse", "Response parsing", "RFC 8259 JSON · no duplicate members"));
+    checks.push(pass("liveSchema", "Schema validation", "Response matches the supplied schema"));
+    checks.push(pass("liveRender", "Live rendering", `${page.html.length.toLocaleString()} characters`));
+    return {
+      ok: true,
+      checks,
+      html: page.html,
+      data: page.data,
+      dataSource: page.dataSource,
+      fetchedAt: page.fetchedAt,
+    };
+  } catch (error) {
+    const code = error instanceof TpeError ? error.code : null;
+    const detail = errorDetail(error);
+    const meta = responseMeta;
+    const requestPass = pass("liveRequest", "Live request", "Explicit consent · HTTPS GET · no credentials");
+    const responsePass =
+      meta === null
+        ? pass("liveResponse", "Live response", "Response received")
+        : pass("liveResponse", "Live response", liveResponseDetail(meta));
+
+    if (code === "TRANSPORT_ERROR" || code === "RESPONSE_TOO_LARGE") {
+      checks.push(meta === null ? fail("liveRequest", "Live request", detail) : requestPass);
+      checks.push(fail("liveResponse", "Live response", detail));
+      checks.push(skip("liveParse", "Response parsing", "A complete response is required"));
+      checks.push(skip("liveSchema", "Schema validation", "A complete response is required"));
+      checks.push(skip("liveRender", "Live rendering", "A validated response is required"));
+    } else if (code === "JSON_INVALID" || code === "JSON_DUPLICATE_KEY") {
+      checks.push(requestPass, responsePass);
+      checks.push(fail("liveParse", "Response parsing", detail));
+      checks.push(skip("liveSchema", "Schema validation", "Valid JSON is required"));
+      checks.push(skip("liveRender", "Live rendering", "A validated response is required"));
+    } else if (code === "SCHEMA_VALIDATION") {
+      checks.push(requestPass, responsePass);
+      checks.push(pass("liveParse", "Response parsing", "RFC 8259 JSON · no duplicate members"));
+      checks.push(fail("liveSchema", "Schema validation", detail));
+      checks.push(skip("liveRender", "Live rendering", "A validated response is required"));
+    } else if (meta !== null) {
+      checks.push(requestPass, responsePass);
+      checks.push(pass("liveParse", "Response parsing", "RFC 8259 JSON · no duplicate members"));
+      checks.push(pass("liveSchema", "Schema validation", "Response matches the supplied schema"));
+      checks.push(fail("liveRender", "Live rendering", detail));
+    } else {
+      checks.push(fail("liveRequest", "Live request", detail));
+      checks.push(skip("liveResponse", "Live response", "Request did not complete"));
+      checks.push(skip("liveParse", "Response parsing", "Request did not complete"));
+      checks.push(skip("liveSchema", "Schema validation", "Request did not complete"));
+      checks.push(skip("liveRender", "Live rendering", "Request did not complete"));
+    }
+
+    return {
+      ok: false,
+      checks,
+      html: null,
+      data: null,
+      dataSource: null,
+      fetchedAt: null,
+    };
+  }
+}
+
+/**
+ * Browser transport: CORS GET without credentials, redirects rejected by the
+ * browser, a bounded body stream, and the caller's abort signal.
+ */
+async function browserTransport(
+  request: TransportRequest,
+  onResponse?: (meta: LiveResponseMeta) => void,
+): Promise<TransportResponse> {
+  let response: Response;
+  try {
+    response = await fetch(request.url, {
+      method: "GET",
+      headers: request.headers,
+      mode: "cors",
+      credentials: "omit",
+      redirect: "error",
+      cache: "no-store",
+      referrerPolicy: "no-referrer",
+      signal: request.signal,
+    });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "unknown error";
+    throw new TpeError(
+      "TRANSPORT_ERROR",
+      `request failed (CORS, redirect, network, or timeout): ${reason}`,
+    );
+  }
+
+  onResponse?.({
+    status: response.status,
+    contentType: response.headers.get("content-type"),
+    bytes: 0,
+  });
+  const body = await readBoundedBody(response, request.maxBytes);
+  return {
+    status: response.status,
+    contentType: response.headers.get("content-type"),
+    body,
+  };
+}
+
+async function readBoundedBody(response: Response, maxBytes: number): Promise<string> {
+  if (!response.body) return "";
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  const chunks: string[] = [];
+  let received = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      received += value.byteLength;
+      if (received > maxBytes) {
+        await reader.cancel();
+        throw new TpeError("RESPONSE_TOO_LARGE", `response exceeds ${maxBytes} bytes`);
+      }
+      chunks.push(decoder.decode(value, { stream: true }));
+    }
+    chunks.push(decoder.decode());
+    return chunks.join("");
+  } catch (error) {
+    if (error instanceof TpeError) throw error;
+    throw new TpeError(
+      "TRANSPORT_ERROR",
+      `response read failed: ${error instanceof Error ? error.message : "unknown error"}`,
+    );
+  }
 }

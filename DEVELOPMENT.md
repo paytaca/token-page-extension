@@ -43,7 +43,9 @@ node dist/src/cli.js examples/registry.json \
 
 ## Web composer
 
-[`site/`](site) is a Vite + React app that composes an extension, runs the same pre-retrieval checks, and previews the rendered markup from authored sample data. The Example selector loads either starter page or one of three complex pages: a token brief, a lending receipt NFT, or a stablecoin disclosure. It never contacts the data source.
+[`site/`](site) is a Vite + React app that composes an extension, runs the same pre-retrieval checks, and previews rendered markup from authored sample data or from a live data source. The Example selector loads either starter page or one of three complex pages: a token brief, a lending receipt NFT, or a stablecoin disclosure.
+
+Live validation is opt-in: **Fetch live data** performs one credential-free HTTPS GET from the browser after the pre-retrieval stages pass, validates the response against the schema, and renders the live page. The request uses `credentials: "omit"`, rejects redirects, enforces the response size limit and timeout, and applies the same destination policy as the reference implementation. Because the request originates in the browser, the data source must allow CORS from the deployed origin; literal private, loopback, and single-label hosts are blocked, but DNS resolution is enforced by the browser rather than pinned by this page.
 
 ```sh
 npm install

@@ -1,9 +1,21 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { DEFAULT_LIMITS, parseJsonStrict } from "chip-2026-12-tpe";
-import { EXTENSION_VERSION, analyze, type Check, type CompositionInput } from "./analyze";
+import {
+  EXTENSION_VERSION,
+  analyze,
+  fetchLivePage,
+  type Check,
+  type CompositionInput,
+  type LivePageResult,
+} from "./analyze";
 import { PRESETS, type Preset } from "./examples";
 
 const STATUS_LABEL = { pass: "Pass", fail: "Fail", skip: "Skip" } as const;
+
+type LiveState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "done"; result: LivePageResult };
 
 function inputFromPreset(preset: Preset): CompositionInput {
   return {
@@ -48,19 +60,44 @@ export default function App() {
   const [selectedPresetId, setSelectedPresetId] = useState(defaultPreset.id);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const [schemaNotice, setSchemaNotice] = useState<string | null>(null);
+  const [live, setLive] = useState<LiveState>({ status: "idle" });
+  const [previewMode, setPreviewMode] = useState<"sample" | "live">("sample");
+  const liveSequence = useRef(0);
 
   const analysis = useMemo(() => analyze(input), [input]);
   const selectedPreset = PRESETS.find((preset) => preset.id === selectedPresetId) ?? defaultPreset;
+  const liveResult = live.status === "done" ? live.result : null;
+  const liveHtml = liveResult?.ok ? liveResult.html : null;
+  const liveLoading = live.status === "loading";
+
+  function invalidateLive() {
+    liveSequence.current += 1;
+    setLive({ status: "idle" });
+    setPreviewMode("sample");
+  }
 
   function update(patch: Partial<CompositionInput>) {
+    invalidateLive();
     setInput((current) => ({ ...current, ...patch }));
   }
 
   function loadPreset(preset: Preset) {
+    invalidateLive();
     setSelectedPresetId(preset.id);
     setInput(inputFromPreset(preset));
     setCopyState("idle");
     setSchemaNotice(null);
+  }
+
+  async function fetchLive() {
+    const request = liveSequence.current + 1;
+    liveSequence.current = request;
+    setLive({ status: "loading" });
+    setPreviewMode("sample");
+    const result = await fetchLivePage(input);
+    if (request !== liveSequence.current) return;
+    setLive({ status: "done", result });
+    if (result.ok) setPreviewMode("live");
   }
 
   function formatSchema() {
@@ -84,6 +121,8 @@ export default function App() {
   }
 
   const failing = analysis.failing;
+  const liveValid = liveResult?.ok === true;
+  const ready = liveValid || failing === 0;
   const copyLabel =
     copyState === "copied" ? "Copied" : copyState === "failed" ? "Copy failed" : "Copy JSON";
 
@@ -95,16 +134,24 @@ export default function App() {
           <h1>Token Page Composer</h1>
           <p className="lede">
             Compose a <code>token-page</code> BCMR extension, validate it with the reference
-            implementation, and preview the rendered markup. Every check runs in this tab; the data
-            source is never contacted.
+            implementation, and preview the rendered markup. Structural checks and sample preview
+            stay in this tab; live retrieval starts only when you explicitly fetch it.
           </p>
         </div>
-        <div className={failing === 0 ? "verdict verdict-good" : "verdict verdict-bad"}>
-          <strong>{failing === 0 ? "Extension valid" : `${failing} check${failing === 1 ? "" : "s"} failing`}</strong>
+        <div className={ready ? "verdict verdict-good" : "verdict verdict-bad"}>
+          <strong>
+            {liveValid
+              ? "Live page valid"
+              : failing === 0
+                ? "Extension valid"
+                : `${failing} check${failing === 1 ? "" : "s"} failing`}
+          </strong>
           <span>
-            {failing === 0
-              ? "Schema, template, URI, and sample data agree."
-              : "Fix the failing stages before publishing."}
+            {liveValid
+              ? "The fetched response matched the schema and rendered."
+              : failing === 0
+                ? "Schema, template, URI, and sample data agree."
+                : "Fix the failing stages before publishing."}
           </span>
         </div>
       </header>
@@ -179,6 +226,20 @@ export default function App() {
                 </Field>
               </div>
             </div>
+            <div className="live-action">
+              <button
+                type="button"
+                className="primary"
+                onClick={fetchLive}
+                disabled={!analysis.canFetchLive || liveLoading}
+              >
+                {liveLoading ? "Fetching live data…" : "Fetch live data"}
+              </button>
+              <span className="field-hint">
+                Explicit consent for one credential-free HTTPS GET. The data source must allow CORS
+                from this site.
+              </span>
+            </div>
           </div>
 
           <div className="card">
@@ -227,8 +288,8 @@ export default function App() {
               aria-label="Sample data source response"
             />
             <p className="note">
-              Authored data used for validation and preview. The browser never fetches the data
-              source.
+              Authored data used for local validation and sample preview. Live validation and
+              rendering use the real data source response.
             </p>
           </div>
         </section>
@@ -238,7 +299,11 @@ export default function App() {
             <div className="card-head">
               <h2>Validation</h2>
               <span className={failing === 0 ? "badge badge-good" : "badge badge-bad"}>
-                {failing === 0 ? "All checks pass" : `${failing} failing`}
+                {failing === 0
+                  ? "All checks pass"
+                  : liveValid
+                    ? `${failing} sample check${failing === 1 ? "" : "s"} failing`
+                    : `${failing} failing`}
               </span>
             </div>
             <ol className="checks" aria-live="polite">
@@ -248,12 +313,63 @@ export default function App() {
             </ol>
           </div>
 
+          {live.status !== "idle" ? (
+            <div className="card" aria-live="polite">
+              <div className="card-head">
+                <h2>Live validation</h2>
+                <span
+                  className={
+                    liveLoading
+                      ? "badge"
+                      : liveResult?.ok
+                        ? "badge badge-good"
+                        : "badge badge-bad"
+                  }
+                >
+                  {liveLoading ? "Fetching" : liveResult?.ok ? "Live page valid" : "Live fetch failed"}
+                </span>
+              </div>
+              {liveLoading ? (
+                <p className="empty">Requesting the resolved data source from this browser…</p>
+              ) : (
+                <ol className="checks">
+                  {liveResult?.checks.map((check) => (
+                    <CheckRow key={check.key} check={check} />
+                  ))}
+                </ol>
+              )}
+            </div>
+          ) : null}
+
           <div className="card">
             <div className="card-head">
               <h2>Preview</h2>
-              <span className="badge">Sample data</span>
+              <div className="preview-modes" role="group" aria-label="Preview data source">
+                <button
+                  type="button"
+                  aria-pressed={previewMode === "sample"}
+                  onClick={() => setPreviewMode("sample")}
+                >
+                  Sample
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={previewMode === "live"}
+                  disabled={!liveHtml}
+                  onClick={() => setPreviewMode("live")}
+                >
+                  Live
+                </button>
+              </div>
             </div>
-            {analysis.resolvedDataSource ? (
+            {previewMode === "live" && liveResult?.ok ? (
+              <p className="resolved">
+                <span>Fetched {new Date(liveResult.fetchedAt ?? Date.now()).toLocaleString()}</span>
+                <a href={liveResult.dataSource ?? ""} target="_blank" rel="noreferrer">
+                  {liveResult.dataSource}
+                </a>
+              </p>
+            ) : analysis.resolvedDataSource ? (
               <p className={analysis.destinationAllowed ? "resolved" : "resolved resolved-bad"}>
                 <span>Resolved source</span>
                 {analysis.destinationAllowed ? (
@@ -265,7 +381,18 @@ export default function App() {
                 )}
               </p>
             ) : null}
-            {analysis.html !== null ? (
+            {previewMode === "live" ? (
+              liveHtml !== null ? (
+                // The reference renderer rejects raw HTML and escapes every interpolated value.
+                <div className="preview-surface" dangerouslySetInnerHTML={{ __html: liveHtml }} />
+              ) : (
+                <p className="empty">
+                  {liveLoading
+                    ? "Fetching the data source from this browser…"
+                    : "The live page renders after retrieval and schema validation succeed."}
+                </p>
+              )
+            ) : analysis.html !== null ? (
               // The reference renderer rejects raw HTML and escapes every interpolated value.
               <div className="preview-surface" dangerouslySetInnerHTML={{ __html: analysis.html }} />
             ) : (
@@ -295,8 +422,8 @@ export default function App() {
           fetch timeout
         </span>
         <span>
-          Preview only. Live retrieval, consent, caching, and rendering belong to the consuming
-          wallet.
+          Sample preview is local. Live fetch is an explicit, credential-free HTTPS GET from this
+          browser; CORS and destination policy apply.
         </span>
       </footer>
     </div>
