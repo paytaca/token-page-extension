@@ -239,6 +239,22 @@ h1 {
   color: var(--ink);
 }
 
+.fixed-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.fixed-value code {
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .two-up {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -1,13 +1,12 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { DEFAULT_LIMITS, parseJsonStrict } from "chip-2026-12-tpe";
-import { analyze, type Check, type CompositionInput } from "./analyze";
+import { EXTENSION_VERSION, analyze, type Check, type CompositionInput } from "./analyze";
 import { PRESETS, type Preset } from "./examples";
 
 const STATUS_LABEL = { pass: "Pass", fail: "Fail", skip: "Skip" } as const;
 
 function inputFromPreset(preset: Preset): CompositionInput {
   return {
-    version: preset.extension.version,
     dataSource: preset.extension.dataSource,
     dataTypes: preset.extension.dataTypes,
     markUp: preset.extension.markUp,
@@ -126,14 +125,16 @@ export default function App() {
               </div>
             </div>
             <div className="fields">
-              <Field label="Version" hint="Only versions the reference implementation supports are accepted.">
-                <input
-                  aria-label="Version"
-                  value={input.version}
-                  onChange={(event) => update({ version: event.target.value })}
-                  spellCheck={false}
-                />
-              </Field>
+              <div className="field">
+                <span className="field-label">Version</span>
+                <div className="fixed-value">
+                  <code>{EXTENSION_VERSION}</code>
+                  <span className="badge">Fixed</span>
+                </div>
+                <span className="field-hint">
+                  Chosen by this composer; the extension version is not editable.
+                </span>
+              </div>
               <Field label="Data source URI template" hint="HTTPS only; {category} and {commitment} are context variables.">
                 <input
                   aria-label="Data source URI template"

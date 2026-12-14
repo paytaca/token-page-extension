@@ -1,5 +1,6 @@
 import {
   DEFAULT_LIMITS,
+  SUPPORTED_VERSIONS,
   TpeError,
   assertPublicHttpsUrl,
   compileDataSchema,
@@ -11,8 +12,13 @@ import {
   type JsonValue,
 } from "chip-2026-12-tpe";
 
+const supportedVersion = SUPPORTED_VERSIONS[0];
+if (!supportedVersion) throw new Error("The reference implementation declares no supported version");
+
+/** The composer targets exactly one extension version; it is not user-editable. */
+export const EXTENSION_VERSION = supportedVersion;
+
 export interface CompositionInput {
-  version: string;
   dataSource: string;
   dataTypes: string;
   markUp: string;
@@ -83,7 +89,7 @@ export function analyze(input: CompositionInput): Analysis {
   const extensionResult = attempt(() =>
     parseExtension(
       {
-        version: input.version,
+        version: EXTENSION_VERSION,
         dataSource: input.dataSource,
         dataTypes: input.dataTypes,
         markUp: input.markUp,
@@ -205,7 +211,7 @@ export function analyze(input: CompositionInput): Analysis {
       {
         extensions: {
           "token-page": {
-            version: input.version,
+            version: EXTENSION_VERSION,
             dataSource: input.dataSource,
             dataTypes: input.dataTypes,
             markUp: input.markUp,
