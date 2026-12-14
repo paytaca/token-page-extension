@@ -18,7 +18,8 @@ function inputFromPreset(preset: Preset): CompositionInput {
 
 const [initialPreset] = PRESETS;
 if (!initialPreset) throw new Error("No example presets are configured");
-const defaultInput = inputFromPreset(initialPreset);
+const defaultPreset: Preset = initialPreset;
+const defaultInput = inputFromPreset(defaultPreset);
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -44,16 +45,19 @@ function CheckRow({ check }: { check: Check }) {
 
 export default function App() {
   const [input, setInput] = useState<CompositionInput>(() => defaultInput);
+  const [selectedPresetId, setSelectedPresetId] = useState(defaultPreset.id);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const [schemaNotice, setSchemaNotice] = useState<string | null>(null);
 
   const analysis = useMemo(() => analyze(input), [input]);
+  const selectedPreset = PRESETS.find((preset) => preset.id === selectedPresetId) ?? defaultPreset;
 
   function update(patch: Partial<CompositionInput>) {
     setInput((current) => ({ ...current, ...patch }));
   }
 
   function loadPreset(preset: Preset) {
+    setSelectedPresetId(preset.id);
     setInput(inputFromPreset(preset));
     setCopyState("idle");
     setSchemaNotice(null);
@@ -110,20 +114,30 @@ export default function App() {
           <div className="card">
             <div className="card-head">
               <h2>Extension</h2>
-              <div className="presets">
-                {PRESETS.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    className="ghost"
-                    title={preset.description}
-                    onClick={() => loadPreset(preset)}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
+              <div className="preset-picker">
+                <label htmlFor="example-select">Example</label>
+                <select
+                  id="example-select"
+                  aria-label="Example page"
+                  value={selectedPresetId}
+                  onChange={(event) => {
+                    const preset = PRESETS.find((candidate) => candidate.id === event.target.value);
+                    if (preset) loadPreset(preset);
+                  }}
+                >
+                  {(["Starter", "Complex"] as const).map((group) => (
+                    <optgroup key={group} label={group}>
+                      {PRESETS.filter((preset) => preset.group === group).map((preset) => (
+                        <option key={preset.id} value={preset.id}>
+                          {preset.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
               </div>
             </div>
+            <p className="preset-description">{selectedPreset.description}</p>
             <div className="fields">
               <div className="field">
                 <span className="field-label">Version</span>

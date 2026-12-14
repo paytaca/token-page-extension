@@ -79,6 +79,55 @@
           }
         }
       }
+    },
+    "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd": {
+      "2026-12-14T00:00:00.000Z": {
+        "name": "Example Lending Receipts",
+        "description": "An illustrative NFT collection where each loan receipt exposes repayment terms.",
+        "token": {
+          "category": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "symbol": "LOAN",
+          "decimals": 0,
+          "nfts": {
+            "description": "Loan receipt NFTs for the Example Lending Desk.",
+            "parse": {
+              "bytecode": "6a",
+              "types": {
+                "02": {
+                  "name": "Loan Receipt",
+                  "extensions": {
+                    "token-page": {
+                      "version": "0.1.0",
+                      "dataSource": "https://api.example.com/nft/{category}/{commitment}",
+                      "dataTypes": "{\"type\":\"object\",\"properties\":{\"loan\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"},\"status\":{\"type\":\"string\",\"enum\":[\"current\",\"delinquent\",\"repaid\",\"liquidated\"]},\"borrower\":{\"type\":\"string\"},\"maturesAt\":{\"type\":\"string\"},\"outstanding\":{\"type\":\"string\",\"pattern\":\"^[0-9]+(\\\\.[0-9]+)?$\"},\"currency\":{\"type\":\"string\",\"enum\":[\"USD\",\"BCH\"]},\"rate\":{\"type\":\"string\",\"pattern\":\"^[0-9]+(\\\\.[0-9]+)?$\"},\"collateral\":{\"type\":\"string\",\"pattern\":\"^[0-9]+(\\\\.[0-9]+)?$\"},\"collateralCurrency\":{\"type\":\"string\",\"enum\":[\"USD\",\"BCH\"]},\"minimumPayment\":{\"type\":\"string\",\"pattern\":\"^[0-9]+(\\\\.[0-9]+)?$\"},\"nextPaymentAt\":{\"type\":\"string\"},\"liquidationRatio\":{\"type\":\"string\",\"pattern\":\"^[0-9]+(\\\\.[0-9]+)?$\"}},\"required\":[\"id\",\"status\",\"borrower\",\"maturesAt\",\"outstanding\",\"currency\",\"rate\",\"collateral\",\"collateralCurrency\",\"minimumPayment\",\"nextPaymentAt\",\"liquidationRatio\"],\"additionalProperties\":false}},\"required\":[\"loan\"],\"additionalProperties\":false}",
+                      "markUp": "# Loan #{{loan.id}}\n\n> **Status:** {{loan.status}}\n>\n> **Borrower:** {{loan.borrower}}\n>\n> **Matures:** {{loan.maturesAt}}\n\n## Principal\n\n- **Outstanding:** {{loan.outstanding}} {{loan.currency}}\n- **Interest rate:** {{loan.rate}}% APR\n- **Collateral:** {{loan.collateral}} {{loan.collateralCurrency}}\n\n## Repayment\n\n1. Repay at least {{loan.minimumPayment}} {{loan.currency}} before {{loan.nextPaymentAt}}.\n2. Keep collateral funded; liquidation starts below {{loan.liquidationRatio}}%.\n3. Verify the on-chain loan state after settlement.\n\n## Risk\n\n> This page is informational. The loan terms are enforced by the lending contract, not this markup.\n\n[Loan documentation](https://example.com/docs/loans)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee": {
+      "2026-12-14T00:00:00.000Z": {
+        "name": "Example Stablecoin",
+        "description": "A stablecoin page disclosing reserves, redemption terms, and attestations.",
+        "token": {
+          "category": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "symbol": "XSD",
+          "decimals": 2
+        },
+        "extensions": {
+          "token-page": {
+            "version": "0.1.0",
+            "dataSource": "https://api.example.com/stablecoin/{category}",
+            "dataTypes": "{\"type\":\"object\",\"properties\":{\"asset\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"symbol\":{\"type\":\"string\",\"pattern\":\"^[A-Z0-9]{1,8}$\"},\"peg\":{\"type\":\"string\",\"pattern\":\"^[0-9]+(\\\\.[0-9]+)?$\"}},\"required\":[\"name\",\"symbol\",\"peg\"],\"additionalProperties\":false},\"issuer\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"attestationDate\":{\"type\":\"string\"},\"attestationProvider\":{\"type\":\"string\"}},\"required\":[\"name\",\"attestationDate\",\"attestationProvider\"],\"additionalProperties\":false},\"supply\":{\"type\":\"object\",\"properties\":{\"outstanding\":{\"type\":\"string\",\"pattern\":\"^[0-9]+(\\\\.[0-9]+)?$\"}},\"required\":[\"outstanding\"],\"additionalProperties\":false},\"reserves\":{\"type\":\"object\",\"properties\":{\"total\":{\"type\":\"string\",\"pattern\":\"^[0-9]+(\\\\.[0-9]+)?$\"},\"ratio\":{\"type\":\"string\",\"pattern\":\"^[0-9]+(\\\\.[0-9]+)?$\"},\"cash\":{\"type\":\"string\",\"pattern\":\"^[0-9]+(\\\\.[0-9]+)?$\"},\"treasuries\":{\"type\":\"string\",\"pattern\":\"^[0-9]+(\\\\.[0-9]+)?$\"},\"cashPercent\":{\"type\":\"string\",\"pattern\":\"^[0-9]+(\\\\.[0-9]+)?$\"},\"treasuryPercent\":{\"type\":\"string\",\"pattern\":\"^[0-9]+(\\\\.[0-9]+)?$\"},\"otherPercent\":{\"type\":\"string\",\"pattern\":\"^[0-9]+(\\\\.[0-9]+)?$\"}},\"required\":[\"total\",\"ratio\",\"cash\",\"treasuries\",\"cashPercent\",\"treasuryPercent\",\"otherPercent\"],\"additionalProperties\":false},\"redemption\":{\"type\":\"object\",\"properties\":{\"minimum\":{\"type\":\"string\",\"pattern\":\"^[0-9]+(\\\\.[0-9]+)?$\"},\"fee\":{\"type\":\"string\",\"pattern\":\"^[0-9]+(\\\\.[0-9]+)?$\"}},\"required\":[\"minimum\",\"fee\"],\"additionalProperties\":false},\"meta\":{\"type\":\"object\",\"properties\":{\"revision\":{\"type\":\"string\"}},\"required\":[\"revision\"],\"additionalProperties\":false}},\"required\":[\"asset\",\"issuer\",\"supply\",\"reserves\",\"redemption\",\"meta\"],\"additionalProperties\":false}",
+            "markUp": "# {{asset.name}} ({{asset.symbol}})\n\n> **Issuer:** {{issuer.name}}\n>\n> **Attestation:** {{issuer.attestationDate}}\n>\n> **Peg:** 1 {{asset.symbol}} = {{asset.peg}} USD\n\n## Backing\n\n- **Total supply:** {{supply.outstanding}} {{asset.symbol}}\n- **Reserves:** {{reserves.total}} USD\n- **Collateral ratio:** {{reserves.ratio}}%\n- **Cash and equivalents:** {{reserves.cash}} USD\n- **Short-term treasuries:** {{reserves.treasuries}} USD\n\n### Reserve quality\n\n1. **Cash:** {{reserves.cashPercent}}% of reserves\n2. **Treasuries:** {{reserves.treasuryPercent}}% of reserves\n3. **Other:** {{reserves.otherPercent}}% of reserves\n\n## Redemption\n\n> Direct redemption minimum: {{redemption.minimum}} {{asset.symbol}}.\n>\n> Redemption fee: {{redemption.fee}}%.\n\n1. Complete issuer onboarding.\n2. Submit a redemption request.\n3. Receive USD to a verified bank account.\n\n## Transparency\n\n- **Last attestation:** {{issuer.attestationDate}}\n- **Attestation provider:** {{issuer.attestationProvider}}\n- **Registry revision:** {{meta.revision}}\n\n[Attestation report](https://example.com/attestations) · [Issuer terms](https://example.com/terms)"
+          }
+        }
+      }
     }
   }
 }

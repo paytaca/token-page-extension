@@ -43,7 +43,7 @@ node dist/src/cli.js examples/registry.json \
 
 ## Web composer
 
-[`site/`](site) is a Vite + React app that composes an extension, runs the same pre-retrieval checks, and previews the rendered markup from authored sample data. It never contacts the data source.
+[`site/`](site) is a Vite + React app that composes an extension, runs the same pre-retrieval checks, and previews the rendered markup from authored sample data. The Example selector loads either starter page or one of three complex pages: a token brief, a lending receipt NFT, or a stablecoin disclosure. It never contacts the data source.
 
 ```sh
 npm install

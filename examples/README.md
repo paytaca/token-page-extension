@@ -4,10 +4,12 @@ Illustrative BCMR documents and data source responses for CHIP-2026-12-TPE. They
 
 | File | Contents |
 |---|---|
-| `registry.json` | One registry with a simple category-level page (`aa…`), an NFT-level page (`bb…`, type `01`), and a richer category-level page (`cc…`) |
+| `registry.json` | One registry with two starter pages (`aa…`, `bb…` type `01`) and three complex pages (`cc…`, `dd…` type `02`, `ee…`) |
 | `fungible-token.data.json` | Response for the `aa…` page |
 | `nft-ticket.data.json` | Response for the `bb…` page |
-| `complex-token.data.json` | Response for the `cc…` page |
+| `complex-token.data.json` | Response for the `cc…` token brief |
+| `lending-nft.data.json` | Response for the `dd…` loan receipt |
+| `stablecoin.data.json` | Response for the `ee…` stablecoin disclosure |
 
 Preview a page locally without network access:
 
@@ -17,6 +19,6 @@ node dist/src/cli.js examples/registry.json \
   --fixture examples/complex-token.data.json --yes
 ```
 
-The `cc…` example demonstrates nested property paths, lists, blockquotes, inline emphasis, a horizontal separator, and a code block while staying within the presentation elements supported by version 0.1.0. It does not use tables or HTML containers: both are outside the current markup model.
+The complex examples demonstrate nested property paths, lists, blockquotes, inline emphasis, horizontal separators, and code blocks while staying within the presentation elements supported by version 0.1.0. They do not use tables or HTML containers: both are outside the current markup model.
 
-The NFT example uses `nfts.parse.types["01"]`, matching BCMR's `NftType` placement. Its `parse.bytecode` (`6a`) is a placeholder; a real collection supplies bytecode that identifies each NFT type.
+The `bb…` and `dd…` NFT examples use `nfts.parse.types` (`"01"` and `"02"`), matching BCMR's `NftType` placement. Their `parse.bytecode` (`6a`) is a placeholder; a real collection supplies bytecode that identifies each NFT type.

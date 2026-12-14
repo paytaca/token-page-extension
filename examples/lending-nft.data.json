@@ -1,0 +1,16 @@
+{
+  "loan": {
+    "id": "L-2026-0042",
+    "status": "current",
+    "borrower": "bchtest:qpexampleexampleexampleexampleexampleexample",
+    "maturesAt": "2027-06-30T00:00:00Z",
+    "outstanding": "25000.00",
+    "currency": "USD",
+    "rate": "7.25",
+    "collateral": "37500.00",
+    "collateralCurrency": "USD",
+    "minimumPayment": "850.00",
+    "nextPaymentAt": "2027-01-15T00:00:00Z",
+    "liquidationRatio": "150.00"
+  }
+}

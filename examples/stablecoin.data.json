@@ -1,0 +1,31 @@
+{
+  "asset": {
+    "name": "Example Stable Dollar",
+    "symbol": "XSD",
+    "peg": "1.00"
+  },
+  "issuer": {
+    "name": "Example Stable Issuer",
+    "attestationDate": "2026-12-01T00:00:00Z",
+    "attestationProvider": "Example Assurance LLP"
+  },
+  "supply": {
+    "outstanding": "150000000.00"
+  },
+  "reserves": {
+    "total": "153000000.00",
+    "ratio": "102.00",
+    "cash": "45900000.00",
+    "treasuries": "91800000.00",
+    "cashPercent": "30.00",
+    "treasuryPercent": "60.00",
+    "otherPercent": "10.00"
+  },
+  "redemption": {
+    "minimum": "1000.00",
+    "fee": "0.10"
+  },
+  "meta": {
+    "revision": "2026-12-14T00:00:00.000Z"
+  }
+}
