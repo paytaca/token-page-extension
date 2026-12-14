@@ -1,4 +1,5 @@
 import { isRecord, type TokenPageExtension } from "chip-2026-12-tpe";
+import complexResponse from "../../examples/complex-token.data.json";
 import fungibleResponse from "../../examples/fungible-token.data.json";
 import nftResponse from "../../examples/nft-ticket.data.json";
 import registryJson from "../../examples/registry.json";
@@ -14,6 +15,7 @@ const registry = registryJson as unknown as {
 
 const FUNGIBLE_CATEGORY = "a".repeat(64);
 const NFT_CATEGORY = "b".repeat(64);
+const COMPLEX_CATEGORY = "c".repeat(64);
 const NFT_TYPE = "01";
 
 function readExtension(container: unknown): TokenPageExtension | null {
@@ -74,7 +76,8 @@ export interface Preset {
 
 const fungible = categoryExtension(FUNGIBLE_CATEGORY);
 const nft = nftExtension(NFT_CATEGORY, NFT_TYPE);
-if (!fungible || !nft) {
+const complex = categoryExtension(COMPLEX_CATEGORY);
+if (!fungible || !nft || !complex) {
   throw new Error("token-page extension examples are missing from examples/registry.json");
 }
 
@@ -96,5 +99,14 @@ export const PRESETS: readonly Preset[] = [
     commitment: "010203",
     sampleData: JSON.stringify(nftResponse, null, 2),
     extension: nft,
+  },
+  {
+    id: "complex",
+    label: "Complex page",
+    description: "Nested metrics, reserve reporting, policy notes, quotes, lists, and a code block.",
+    category: COMPLEX_CATEGORY,
+    commitment: "",
+    sampleData: JSON.stringify(complexResponse, null, 2),
+    extension: complex,
   },
 ];
